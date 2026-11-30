@@ -5,6 +5,7 @@ import university.uml.UmlAssociation;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -79,6 +80,7 @@ public class University {
                                  String firstInstituteName,
                                  String firstInstituteAddress) {
         requireEmployed(dean);
+        ensureDeanNotAssignedElsewhere(dean, null);
         Faculty faculty = new Faculty(name, dean, firstInstituteName, firstInstituteAddress);
         faculties.add(faculty);
         return faculty;
@@ -94,6 +96,7 @@ public class University {
     public void appointDean(Faculty faculty, Employee dean) {
         requireFaculty(faculty);
         requireEmployed(dean);
+        ensureDeanNotAssignedElsewhere(dean, faculty);
         faculty.appointDean(dean);
     }
 
@@ -366,6 +369,13 @@ public class University {
         if (faculties.isEmpty()) {
             throw new IllegalStateException("У университета должен быть хотя бы один факультет");
         }
+        Set<Employee> deans = new HashSet<>();
+        for (Faculty faculty : faculties) {
+            if (!deans.add(faculty.getDean())) {
+                throw new IllegalStateException("Сотрудник " + faculty.getDean().getName()
+                        + " является деканом более чем одного факультета");
+            }
+        }
         for (Faculty faculty : faculties) {
             if (faculty.getDean() == null || !employees.contains(faculty.getDean())) {
                 throw new IllegalStateException("Декан факультета " + faculty.getName()
@@ -448,6 +458,15 @@ public class University {
     // ------------------------------------------------------------------
     // Вспомогательные проверки
     // ------------------------------------------------------------------
+
+    private void ensureDeanNotAssignedElsewhere(Employee dean, Faculty except) {
+        for (Faculty faculty : faculties) {
+            if (faculty != except && faculty.getDean().equals(dean)) {
+                throw new IllegalStateException("Сотрудник " + dean.getName()
+                        + " уже является деканом факультета " + faculty.getName());
+            }
+        }
+    }
 
     private void requireEmployed(Employee employee) {
         if (employee == null || !employees.contains(employee)) {
