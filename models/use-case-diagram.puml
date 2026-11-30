@@ -1,0 +1,65 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam usecaseFontSize 12
+skinparam actorFontSize 12
+skinparam nodesep 22
+skinparam ranksep 28
+title Университетская информационная система — диаграмма прецедентов
+
+actor "Кадровая служба" as HR
+actor "Учебный отдел" as EDU
+actor "Администрация\nуниверситета" as ADM
+actor "Декан" as DEAN
+actor "Сотрудник\nуниверситета" as EMP
+actor "Научный\nсотрудник" as RES
+actor "Преподаватель" as LEC
+
+rectangle "Университетская информационная система" {
+  package "Кадры и структура" {
+    usecase "Оформить сотрудника" as UC1
+    usecase "Сформировать факультет" as UC2
+    usecase "Создать кафедру" as UC3
+    usecase "Назначить декана" as UC4
+    usecase "Закрепить научного\nсотрудника за кафедрой" as UC5
+  }
+  package "Проекты и курсы" {
+    usecase "Создать проект" as UC6
+    usecase "Назначить научного\nсотрудника на проект" as UC7
+    usecase "Сопровождать проект" as UC8
+    usecase "Создать учебный курс" as UC9
+    usecase "Назначить преподавателя\nна курс" as UC10
+  }
+  package "Отчёты и профили" {
+    usecase "Получить отчёт\nпо сотрудникам" as UC11
+    usecase "Получить отчёт\nпо факультету" as UC12
+    usecase "Просмотреть\nсвой профиль" as UC13
+    usecase "Просмотреть\nличную нагрузку" as UC14
+    usecase "Просмотреть\nучебную нагрузку" as UC15
+  }
+}
+
+HR -- UC1
+HR -- UC2
+HR -- UC3
+HR -- UC4
+HR -- UC5
+EDU -- UC6
+EDU -- UC7
+EDU -- UC8
+EDU -- UC9
+EDU -- UC10
+ADM -- UC11
+DEAN -- UC12
+EMP -- UC13
+RES -- UC14
+LEC -- UC15
+
+UC2 ..> UC4 : <<include>>
+UC12 ..> UC11 : <<extend>>
+UC14 ..> UC13 : <<extend>>
+UC15 ..> UC14 : <<extend>>
+
+@enduml

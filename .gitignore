@@ -1,0 +1,14 @@
+# Сборка
+build/
+*.class
+
+# PlantUML jar скачивается скриптом scripts/get-plantuml.sh
+tools/lib/plantuml.jar
+
+# Служебные файлы IDE и ОС
+.idea/
+*.iml
+.DS_Store
+
+# Методические материалы не входят в репозиторий
+theory/

@@ -1,0 +1,26 @@
+@startuml
+title Диаграмма активностей: «Назначить научного сотрудника на проект»
+skinparam defaultFontName "Arial"
+skinparam shadowing false
+skinparam activityFontSize 12
+
+start
+:Ввести SSN сотрудника,
+название проекта и часы;
+:Найти сотрудника и проект;
+if (Сотрудник и проект найдены?) then (нет)
+  :Вывести сообщение об ошибке;
+  stop
+else (да)
+  if (Проект не COMPLETED и сотрудник\nещё не назначен?) then (нет)
+    :Вывести сообщение об ошибке;
+    stop
+  else (да)
+    :Создать ProjectParticipation(employee, project, hours);
+    :addParticipation(participation)\nу ResearchEmployee;
+    :addParticipation(participation)\nу Project;
+    :Показать подтверждение;
+    stop
+  endif
+endif
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+title Диаграмма последовательности: «Назначить научного сотрудника на проект»
+skinparam defaultFontName "Arial"
+skinparam sequenceMessageAlign center
+skinparam shadowing false
+autonumber
+
+actor "Кадровая служба" as HR
+boundary "UniversityConsole" as UI
+control "University" as U
+entity "ResearchEmployee" as EMP
+entity "Project" as P
+entity "ProjectParticipation" as PP
+
+HR -> UI : assignResearchEmployeeToProject(ssn,\nprojectName, hours)
+activate UI
+
+UI -> U : findResearchEmployeeBySsn(ssn)
+U --> UI : Optional<ResearchEmployee>
+
+UI -> U : findProjectByName(projectName)
+U --> UI : Optional<Project>
+
+UI -> U : assignResearchEmployeeToProject(employee,\nproject, hours)
+activate U
+
+U -> P : getStatus()
+P --> U : ProjectStatus
+
+U -> EMP : getParticipations()
+EMP --> U : List<ProjectParticipation>
+
+alt проект завершён / уже назначен
+  U --> UI : IllegalStateException
+else проект доступен
+  U -> EMP : joinProject(project, hours)
+  activate EMP
+  EMP -> PP : new ProjectParticipation(employee,\nproject, hours)
+  EMP -> EMP : addParticipation(participation)
+  EMP -> P : addParticipation(participation)
+  EMP --> U : participation
+  deactivate EMP
+  U --> UI : participation
+end
+
+deactivate U
+UI --> HR : подтверждение операции
+deactivate UI
+
+note right of U
+  Все сообщения — вызовы методов,
+  объявленных в классах диаграммы классов
+  (University, ResearchEmployee, Project,
+  ProjectParticipation, UniversityConsole).
+end note
+@enduml

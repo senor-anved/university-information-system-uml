@@ -1,0 +1,197 @@
+@startuml
+' Сгенерировано автоматически: tools/java/ReverseEngineering.java
+' Источник: скомпилированные классы build/classes (java.lang.reflect)
+title Университетская информационная система — диаграмма классов
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Arial"
+skinparam classFontSize 11
+skinparam classFontStyle bold
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 8
+
+class University {
+  - String name
+  - int numberOfEmployees
+  --
+  + University(name : String)
+  + appointDean(faculty : Faculty, dean : Employee) : void
+  + assignLecturerToCourse(lecturer : Lecturer, course : Course) : void
+  + assignResearchEmployeeToInstitute(employee : ResearchEmployee, institute : Institute) : void
+  + assignResearchEmployeeToProject(employee : ResearchEmployee, project : Project, hours : int) : ProjectParticipation
+  + completeProject(project : Project) : void
+  + createCourse(courseId : String, name : String, weeklyDuration : int) : Course
+  + createFaculty(name : String, dean : Employee, firstInstituteName : String, firstInstituteAddress : String) : Faculty
+  + createInstitute(faculty : Faculty, name : String, address : String) : Institute
+  + createProject(name : String, startDate : LocalDate, endDate : LocalDate) : Project
+  + findCourseById(courseId : String) : Optional<Course>
+  + findEmployeeBySsn(socialSecurityNumber : String) : Optional<Employee>
+  + findFacultyByName(facultyName : String) : Optional<Faculty>
+  + findInstituteByName(instituteName : String) : Optional<Institute>
+  + findProjectByName(projectName : String) : Optional<Project>
+  + findResearchEmployeeBySsn(socialSecurityNumber : String) : Optional<ResearchEmployee>
+  + hireEmployee(employee : Employee) : void
+  + startProject(project : Project) : void
+  + validate() : void
+  + getCourses() : List<Course>
+  + getEmployeeProfile(employee : Employee) : String
+  + getEmployees() : List<Employee>
+  + getFaculties() : List<Faculty>
+  + getFacultyReport(faculty : Faculty) : String
+  + getName() : String
+  + getNumberOfEmployees() : int
+  + getProjectReport(project : Project) : String
+  + getProjects() : List<Project>
+  + getStaffReport() : String
+}
+
+class Faculty {
+  - String name
+  --
+  + Faculty(name : String, dean : Employee, firstInstituteName : String, firstInstituteAddress : String)
+  + addInstitute(name : String, address : String) : Institute
+  + appointDean(dean : Employee) : void
+  + getDean() : Employee
+  + getInstitutes() : List<Institute>
+  + getName() : String
+}
+
+class Institute {
+  - String name
+  - String address
+  - Faculty faculty
+  --
+  ~ Institute(faculty : Faculty, name : String, address : String)
+  + getAddress() : String
+  + getFaculty() : Faculty
+  + getName() : String
+  + getResearchers() : List<ResearchEmployee>
+}
+
+abstract class Employee {
+  - String socialSecurityNumber
+  - String name
+  - String email
+  --
+  # Employee(socialSecurityNumber : String, name : String, email : String)
+  + getEmail() : String
+  + getName() : String
+  + getRole() : String
+  + getSocialSecurityNumber() : String
+  + setEmail(email : String) : void
+  + setName(name : String) : void
+}
+
+class ResearchEmployee {
+  - String researchArea
+  --
+  + ResearchEmployee(socialSecurityNumber : String, name : String, email : String, researchArea : String, institute : Institute)
+  + addParticipation(participation : ProjectParticipation) : void
+  + attachToInstitute(institute : Institute) : void
+  + detachFromInstitute(institute : Institute) : void
+  + joinProject(project : Project, hours : int) : ProjectParticipation
+  + getInstitutes() : List<Institute>
+  + getParticipations() : List<ProjectParticipation>
+  + getProjects() : List<Project>
+  + getResearchArea() : String
+  + getRole() : String
+  + getTotalProjectHours() : int
+  + setResearchArea(researchArea : String) : void
+}
+
+class Lecturer {
+
+  + Lecturer(socialSecurityNumber : String, name : String, email : String, researchArea : String, institute : Institute)
+  + assignCourse(course : Course) : void
+  + getCourses() : List<Course>
+  + getRole() : String
+  + getWeeklyTeachingHours() : int
+}
+
+class AdministrativeEmployee {
+
+  + AdministrativeEmployee(socialSecurityNumber : String, name : String, email : String)
+  + getRole() : String
+}
+
+class Project {
+  - String name
+  - LocalDate startDate
+  - LocalDate endDate
+  - ProjectStatus status
+  --
+  + Project(name : String, startDate : LocalDate, endDate : LocalDate)
+  + addParticipation(participation : ProjectParticipation) : void
+  + complete() : void
+  + start() : void
+  + getEndDate() : LocalDate
+  + getName() : String
+  + getParticipations() : List<ProjectParticipation>
+  + getStartDate() : LocalDate
+  + getStatus() : ProjectStatus
+  + getTotalHours() : int
+  + isActive() : boolean
+}
+
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+class ProjectParticipation {
+  - int hours
+  --
+  + ProjectParticipation(employee : ResearchEmployee, project : Project, hours : int)
+  + getEmployee() : ResearchEmployee
+  + getHours() : int
+  + getProject() : Project
+  + setHours(hours : int) : void
+}
+
+class Course {
+  - String courseId
+  - String name
+  - int weeklyDuration
+  --
+  + Course(courseId : String, name : String, weeklyDuration : int)
+  + getCourseId() : String
+  + getLecturers() : List<Lecturer>
+  + getName() : String
+  + getWeeklyDuration() : int
+}
+
+class UniversityConsole <<boundary>> {
+
+  + UniversityConsole(university : University, scanner : Scanner)
+  + handleAssignResearchEmployeeToProject(ssn : String, projectName : String, hours : int) : ProjectParticipation
+  + run() : void
+}
+
+
+University "1" *-- "1..*" Faculty : faculties
+University "1" -- "0..*" Employee : employees
+University "1" o-- "0..*" Project : projects
+University "1" o-- "0..*" Course : courses
+Faculty "0..1" -- "1" Employee : dean
+Faculty "1" *-- "1..*" Institute : institutes
+ResearchEmployee "0..*" -- "1..*" Institute : institutes
+Lecturer "0..*" -- "0..*" Course : courses
+UniversityConsole "1" -- "1" University : university
+
+Employee <|-- ResearchEmployee
+ResearchEmployee <|-- Lecturer
+Employee <|-- AdministrativeEmployee
+
+ResearchEmployee "0..*" -- "0..*" Project : participates
+(ResearchEmployee, Project) .. ProjectParticipation
+
+legend right
+  Диаграмма получена обратным инжинирингом
+  из скомпилированных классов (reflection).
+  Модель соответствует коду в src/main/java.
+endlegend
+@enduml
