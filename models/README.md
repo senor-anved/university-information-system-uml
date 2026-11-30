@@ -18,7 +18,7 @@
 
 из скомпилированных классов `build/classes` через `java.lang.reflect`
 (`tools/java/ReverseEngineering.java`). Поэтому имена классов, атрибутов и
-public-операций на диаграмме соответствуют коду.
+public/protected-операций на диаграмме соответствуют коду.
 
 ## Visual Paradigm
 

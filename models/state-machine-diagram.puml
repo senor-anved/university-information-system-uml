@@ -9,12 +9,14 @@ state "PLANNED\n(запланирован)" as PLANNED
 state "ACTIVE\n(выполняется)" as ACTIVE
 state "COMPLETED\n(завершён)" as COMPLETED
 
-[*] --> PLANNED : create(name, startDate, endDate)
+[*] --> PLANNED
 PLANNED --> ACTIVE : start()
 ACTIVE --> COMPLETED : complete()
 COMPLETED --> [*]
 
 note right of PLANNED
+  Начальное состояние создаётся
+  в прецеденте UC6 «Создать проект».
   Участие сотрудников разрешено:
   assignResearchEmployeeToProject(...)
 end note
@@ -32,7 +34,7 @@ end note
 
 note bottom of PLANNED
   Недопустимые переходы:
-  start() из ACTIVE и complete() из PLANNED
+  start() не из PLANNED и complete() не из ACTIVE
   приводят к IllegalStateException.
 end note
 @enduml
