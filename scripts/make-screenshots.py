@@ -105,6 +105,15 @@ def main():
     render(['$ ./scripts/reverse.sh', *reverse_log],
            'Терминал — обратный инжиниринг (reflection)', OUT / '03-reverse.png')
 
+    import subprocess
+    consistency = subprocess.run(
+        ['python3', 'scripts/check-model-consistency.py'],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    consistency_lines = (consistency.stdout + consistency.stderr).strip().splitlines()
+    render(['$ python3 scripts/check-model-consistency.py', *consistency_lines],
+           'Терминал — сверка начальной и восстановленной моделей', OUT / '04-consistency.png')
+
 
 if __name__ == '__main__':
     main()

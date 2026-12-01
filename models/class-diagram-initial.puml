@@ -1,0 +1,151 @@
+@startuml
+title Университетская информационная система — начальная диаграмма классов
+' Артефакт этапа проектирования: построен по текстовому анализу
+' до реализации кода. Код в src/main/java реализует эту модель.
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Arial"
+skinparam classFontSize 11
+skinparam classFontStyle bold
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 8
+
+abstract class Employee {
+  - socialSecurityNumber : String
+  - name : String
+  - email : String
+  --
+  + getRole() : String
+}
+
+class ResearchEmployee {
+  - researchArea : String
+  --
+  + attachToInstitute(institute : Institute) : void
+  + detachFromInstitute(institute : Institute) : void
+  + joinProject(project : Project, hours : int) : ProjectParticipation
+  + addParticipation(participation : ProjectParticipation) : void
+  + getTotalProjectHours() : int
+}
+
+class Lecturer {
+  --
+  + assignCourse(course : Course) : void
+  + getWeeklyTeachingHours() : int
+}
+
+class AdministrativeEmployee {
+  --
+  + getRole() : String
+}
+
+class University {
+  - name : String
+  - numberOfEmployees : int
+  --
+  + createFaculty(name : String, dean : Employee, firstInstituteName : String, firstInstituteAddress : String) : Faculty
+  + createInstitute(faculty : Faculty, name : String, address : String) : Institute
+  + appointDean(faculty : Faculty, dean : Employee) : void
+  + hireEmployee(employee : Employee) : void
+  + assignResearchEmployeeToInstitute(employee : ResearchEmployee, institute : Institute) : void
+  + createProject(name : String, startDate : LocalDate, endDate : LocalDate) : Project
+  + assignResearchEmployeeToProject(employee : ResearchEmployee, project : Project, hours : int) : ProjectParticipation
+  + startProject(project : Project) : void
+  + completeProject(project : Project) : void
+  + createCourse(courseId : String, name : String, weeklyDuration : int) : Course
+  + assignLecturerToCourse(lecturer : Lecturer, course : Course) : void
+  + getStaffReport() : String
+  + getFacultyReport(faculty : Faculty) : String
+  + getEmployeeProfile(employee : Employee) : String
+  + getProjectReport(project : Project) : String
+  + validate() : void
+}
+
+class Faculty {
+  - name : String
+  --
+  + addInstitute(name : String, address : String) : Institute
+  + appointDean(dean : Employee) : void
+  + getDean() : Employee
+  + getInstitutes() : List<Institute>
+}
+
+class Institute {
+  - name : String
+  - address : String
+  --
+  + getResearchers() : List<ResearchEmployee>
+}
+
+class Project {
+  - name : String
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - status : ProjectStatus
+  --
+  + start() : void
+  + complete() : void
+  + addParticipation(participation : ProjectParticipation) : void
+  + getTotalHours() : int
+  + getStatus() : ProjectStatus
+}
+
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+class ProjectParticipation {
+  - hours : int
+  --
+  + getEmployee() : ResearchEmployee
+  + getProject() : Project
+  + getHours() : int
+  + setHours(hours : int) : void
+}
+
+class Course {
+  - courseId : String
+  - name : String
+  - weeklyDuration : int
+  --
+  + getLecturers() : List<Lecturer>
+  + getWeeklyDuration() : int
+}
+
+class UniversityConsole <<boundary>> {
+  --
+  + run() : void
+  + handleAssignResearchEmployeeToProject(ssn : String, projectName : String, hours : int) : ProjectParticipation
+}
+
+University "1" *-- "1..*" Faculty : faculties
+University "1" -- "0..*" Employee : employees
+University "1" o-- "0..*" Project : projects
+University "1" o-- "0..*" Course : courses
+Faculty "0..1" -- "1" Employee : dean
+Faculty "1" *-- "1..*" Institute : institutes
+ResearchEmployee "0..*" -- "1..*" Institute : institutes
+Lecturer "0..*" -- "0..*" Course : courses
+UniversityConsole "1" -- "1" University : university
+
+Employee <|-- ResearchEmployee
+ResearchEmployee <|-- Lecturer
+Employee <|-- AdministrativeEmployee
+
+ResearchEmployee "0..*" -- "0..*" Project : participates
+(ResearchEmployee, Project) .. ProjectParticipation
+
+legend right
+  Начальная модель построена по тексту
+  постановки задачи (шаги 1–4).
+  Код в src/main/java реализует её;
+  диаграмма class-diagram.puml получена
+  обратным инжинирингом из кода.
+endlegend
+
+@enduml
