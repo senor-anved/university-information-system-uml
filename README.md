@@ -195,7 +195,7 @@ java -Dfile.encoding=UTF-8 -cp build/classes university.Main --demo
 
 По результатам шагов 1–4 построена начальная модель:
 12 классов/enum и 10 отношений. Она является исходной для реализации
-`src/main/java`, а не наоборот.
+`src/main/java`.
 
 <img src="models/class-diagram-initial.png" alt="Начальная диаграмма классов" width="1000">
 
